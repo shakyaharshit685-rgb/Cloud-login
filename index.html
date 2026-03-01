@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cloud Login Sync</title>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+</head>
+<body style="font-family:Arial; text-align:center; margin-top:50px;">
+
+<h2>Cloud Login</h2>
+
+<input type="text" id="username" placeholder="Username"><br><br>
+<input type="password" id="password" placeholder="Password"><br><br>
+
+<button onclick="saveData()">Login</button>
+
+<h3>Live Data:</h3>
+<p>Username: <span id="showUser"></span></p>
+<p>Password: <span id="showPass"></span></p>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_DOMAIN",
+    databaseURL: "YOUR_DATABASE_URL",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_BUCKET",
+    messagingSenderId: "YOUR_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const database = getDatabase(app);
+
+  window.saveData = function() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+
+    set(ref(database, 'login/'), {
+      username: user,
+      password: pass
+    });
+  }
+
+  const loginRef = ref(database, 'login/');
+  onValue(loginRef, (snapshot) => {
+    const data = snapshot.val();
+    if(data){
+      document.getElementById("showUser").textContent = data.username;
+      document.getElementById("showPass").textContent = data.password;
+    }
+  });
+</script>
+
+</body>
+</html>
